@@ -1,9 +1,39 @@
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.xcarchive
+
+# SwiftPM
+.build/
+.swiftpm/
+Packages/*/.build/
+
+# Models and downloaded data (fetched by scripts/, never committed)
 models/
+*.gguf
+*.bin
+evals/data/
+evals/private/
+
+# Audio (eval audio is downloaded or kept private)
 *.wav
 *.m4a
-recording.wav
-raw.txt
-final.txt
+*.flac
 
-engine/whisper.cpp/build/
-engine/llama.cpp/build/
+# Legacy CLI artifacts
+app/cli/raw.txt
+app/cli/final.txt
+
+# Python
+__pycache__/
+.venv/
+*.pyc
+
+# Release output
+dist/
+*.dmg

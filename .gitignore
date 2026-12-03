@@ -37,3 +37,6 @@ __pycache__/
 # Release output
 dist/
 *.dmg
+
+# Local engine source checkouts (v0 CLI baseline only; the app uses pinned xcframeworks)
+engine/

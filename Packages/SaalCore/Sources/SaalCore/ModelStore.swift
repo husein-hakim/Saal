@@ -22,6 +22,14 @@ public struct ModelManifest: Codable, Sendable {
         self = try JSONDecoder().decode(ModelManifest.self, from: data)
     }
 
+    /// The manifest shipped inside SaalCore (Resources/models.json).
+    public static func bundled() throws -> ModelManifest {
+        guard let url = Bundle.module.url(forResource: "models", withExtension: "json") else {
+            throw CocoaError(.fileNoSuchFile)
+        }
+        return try ModelManifest(data: Data(contentsOf: url))
+    }
+
     public func defaultModel(for role: ModelSpec.Role) -> ModelSpec? {
         models.first { $0.role == role && $0.default }
     }

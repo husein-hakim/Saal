@@ -92,7 +92,7 @@ Status legend used in the plan: `[ ]` not started · `[~]` in progress · `[x]` 
 ### 2.2 Repo layout after week 1
 
 ```
-App/                         Xcode project: menu bar, pill, settings, onboarding, hotkey, inserter
+app/                         Xcode project: menu bar, pill, settings, onboarding, hotkey, inserter
 Packages/SaalCore/           Swift package — all pipeline logic, UI-free and unit-testable
   Sources/SaalCore/            AudioCapture, SpeechGate, Transcriber, Cleaner, Guardrail, Pipeline, ModelStore, Metrics
   Package.swift                binaryTarget whisper.xcframework + llama.xcframework (pinned URL + checksum)
@@ -342,7 +342,7 @@ Plus one line for cold start (launch → ready) and judge–human κ.
 ```
 git clone https://github.com/<you>/<repo>.git && cd <repo>
 ./scripts/fetch-models.sh          # ~1.3 GB into ~/Library/Application Support/Saal/Models, SHA-256 checked
-open App/Saal.xcodeproj            # SwiftPM fetches the pinned whisper/llama xcframeworks automatically
+open app/Saal.xcodeproj            # SwiftPM fetches the pinned whisper/llama xcframeworks automatically
 # ⌘R
 ```
 
@@ -393,7 +393,7 @@ types, the cleanup prompt and output sanitiser, the 10 test clips and the Whispe
 
 ### Week 1 (Dec 3–9) — clean clone, in-process engines, core UX
 
-- [ ] 1. Track `app/`, remove `.DS_Store`/`xcuserdata`, fix `.gitignore`; restructure to `App/` + `Packages/SaalCore`
+- [ ] 1. Track `app/`, remove `.DS_Store`/`xcuserdata`, fix `.gitignore`; restructure to `app/` + `Packages/SaalCore`
 - [ ] 2. Remove the submodule gitlinks; add pinned `binaryTarget`s for whisper and llama xcframeworks
 - [ ] 3. `models.json` + `scripts/fetch-models.sh` (resume, checksum, idempotent); app reads models from Application Support only
 - [ ] 4. `Transcriber` actor (port from Saal), load + warm at launch

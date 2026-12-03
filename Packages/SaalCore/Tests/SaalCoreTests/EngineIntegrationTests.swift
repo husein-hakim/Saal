@@ -18,8 +18,7 @@ enum TestModels {
     }
 
     /// A real recording if the local benchmark clips exist (they are not committed).
-    static let sampleClip = ModelStoreTests.manifestURL
-        .deletingLastPathComponent()
+    static let sampleClip = ModelStoreTests.repoRoot
         .appendingPathComponent("benchmarks/test_audio/clean_short.wav")
 
     static var hasSampleClip: Bool { FileManager.default.fileExists(atPath: sampleClip.path) }

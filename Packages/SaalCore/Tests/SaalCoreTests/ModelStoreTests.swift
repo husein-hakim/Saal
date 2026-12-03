@@ -4,14 +4,21 @@ import Testing
 
 @Suite("Model manifest and store")
 struct ModelStoreTests {
-    /// The real models.json at the repo root: the test fails if it stops decoding.
-    static let manifestURL = URL(fileURLWithPath: #filePath)
+    static let repoRoot = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent()     // SaalCoreTests
         .deletingLastPathComponent()     // Tests
         .deletingLastPathComponent()     // SaalCore
         .deletingLastPathComponent()     // Packages
         .deletingLastPathComponent()     // repo root
-        .appendingPathComponent("models.json")
+
+    /// The real manifest in the source tree: the test fails if it stops decoding.
+    static let manifestURL = repoRoot.appendingPathComponent("Packages/SaalCore/Sources/SaalCore/Resources/models.json")
+
+    @Test func bundledManifestMatchesSourceFile() throws {
+        let bundled = try ModelManifest.bundled()
+        let source = try ModelManifest(data: Data(contentsOf: Self.manifestURL))
+        #expect(bundled.models.map(\.id) == source.models.map(\.id))
+    }
 
     @Test func repoManifestDecodes() throws {
         let manifest = try ModelManifest(data: Data(contentsOf: Self.manifestURL))

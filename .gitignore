@@ -14,7 +14,7 @@ build/
 Packages/*/.build/
 
 # Models and downloaded data (fetched by scripts/, never committed)
-models/
+/models/
 *.gguf
 *.bin
 evals/data/
@@ -39,4 +39,4 @@ dist/
 *.dmg
 
 # Local engine source checkouts (v0 CLI baseline only; the app uses pinned xcframeworks)
-engine/
+/engine/

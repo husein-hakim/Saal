@@ -1,53 +1,100 @@
-# Saal-Open-Wispr-Flow
-An open-source, fully local alternative to Wispr Flow.
+# Saal
 
-Current features:
+[![CI](https://github.com/husein-hakim/Saal-Open-Wispr-Flow/actions/workflows/ci.yml/badge.svg)](https://github.com/husein-hakim/Saal-Open-Wispr-Flow/actions/workflows/ci.yml)
 
-- Local speech-to-text using whisper.cpp
+**Local dictation for macOS. Hold a key, speak, and the text appears where your cursor is.
+Nothing leaves your Mac and nothing is kept.**
 
-- Local text rewriting using Qwen + llama.cpp
+<!-- Demo GIF goes here (week 3). -->
 
-- Clipboard integration
+- Speech recognition with [whisper.cpp](https://github.com/ggml-org/whisper.cpp) runs inside the app, on Metal.
+- Text cleanup with [llama.cpp](https://github.com/ggml-org/llama.cpp) and Qwen2.5-1.5B runs inside the app (cleanup arrives in v0.1).
+- No network calls after the models are downloaded. No cloud APIs. No accounts.
+- Audio is held in memory only for the length of one dictation. It is never written to disk.
+- Silent recordings are dropped before they reach the model, so you never get "Thank you." pasted from silence.
 
-- No cloud APIs
+> **Status: v0.1 in progress.** Dictation (record → transcribe → paste) works. The LLM cleanup step,
+> benchmarks and the signed DMG are next. See [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md).
 
-- No data leaves the device
+## How it works
 
-Pipeline:
+```
+ hold Right ⌥ ─▶ AVAudioEngine ─▶ 16 kHz mono buffer (RAM only)
+                                          │
+                                          ▼
+                              speech gate (energy, noise floor)
+                              silent? ─▶ stop, paste nothing
+                                          │
+                                          ▼
+                              whisper.cpp  base.en (in-process, Metal)
+                                          │
+                                          ▼
+                              hallucination filter
+                                          │
+                                          ▼
+                     [v0.1] Qwen2.5-1.5B cleanup + guardrail ─▶ fall back to raw text
+                                          │
+                                          ▼
+                 paste at cursor (⌘V), then restore your clipboard
+```
 
-Microphone
+## Build from source
 
-→ Whisper
+Requirements: an Apple silicon Mac on macOS 14 or later, and Xcode 16 or later.
 
-→ Qwen Rewrite
+```bash
+git clone https://github.com/husein-hakim/Saal-Open-Wispr-Flow.git
+```
 
-→ Clipboard
+```bash
+cd Saal-Open-Wispr-Flow && ./scripts/fetch-models.sh
+```
 
-Roadmap:
+```bash
+open app/Saal.xcodeproj
+```
 
-- SwiftUI desktop app
+Then press ⌘R in Xcode.
 
-- Global hotkey
+- `fetch-models.sh` downloads about 1.3 GB to `~/Library/Application Support/Saal/Models` and checks each
+  file's SHA-256 against [`models.json`](Packages/SaalCore/Sources/SaalCore/Resources/models.json).
+  It resumes interrupted downloads and is safe to re-run. Pass `--all` for the optional tiny/small
+  Whisper models, or set `SAAL_MODELS_DIR` to use another folder.
+- Xcode fetches the whisper.cpp and llama.cpp engines as prebuilt, checksum-pinned xcframeworks through
+  Swift Package Manager. There are no submodules, and nothing to compile with CMake.
 
-- Real-time transcription
+On first launch, Saal asks for two permissions:
 
-- VAD
+| Permission | Why |
+|---|---|
+| Microphone | To hear you while you hold the dictation key. |
+| Accessibility | To detect the hold of a modifier key, and to paste into the focused app. Without it, Saal copies the text to the clipboard and you paste it yourself. |
 
-- On-device optimization
+The default key is **hold Right ⌥ (Option)**. You can change it in Settings, including a toggle mode and
+key combinations like ⌃⌥Space.
 
-## macOS app
+## Repository layout
 
-The first native macOS version lives at:
+```
+app/                     Xcode project for the menu bar app (UI, state, windows)
+Packages/SaalCore/
+  Sources/WhisperEngine  Swift actor around whisper.cpp
+  Sources/LlamaEngine    Swift actor around llama.cpp
+  Sources/SaalCore       pipeline, speech gate, transcript filter, audio capture, model store
+  Sources/SaalMac        hotkey, text insertion, permissions (AppKit)
+  Tests/                 unit tests, plus engine tests that run when models are installed
+scripts/                 fetch-models.sh; legacy/ holds the v0 CLI scripts used as a baseline
+docs/PROJECT_BRIEF.md    architecture, decisions, evaluation plan
+```
 
-`app/mac/SaalOpenWisprFlow/`
+## Tests
 
-Open `app/mac/SaalOpenWisprFlow/SaalOpenWisprFlow.xcodeproj` in Xcode and run the `SaalOpenWisprFlow` scheme.
+```bash
+cd Packages/SaalCore && swift test
+```
 
-The app keeps the existing local CLI pipeline:
+The engine integration tests run only when the default models are installed.
 
-- `engine/whisper.cpp/build/bin/whisper-cli`
-- `engine/llama.cpp/build/bin/llama-completion`
-- `engine/whisper.cpp/models/ggml-base.en.bin`
-- `models/qwen2.5-1.5b-instruct-q4_k_m.gguf`
+## License
 
-You can override those paths from the app's Settings window. See `app/mac/SaalOpenWisprFlow/README.md` for details.
+MIT

@@ -15,6 +15,7 @@ let package = Package(
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "SaalCore", targets: ["SaalCore"]),
+        .library(name: "SaalMac", targets: ["SaalMac"]),
     ],
     targets: [
         // whisper.cpp release b5907 (tagged v1.9.6)
@@ -37,7 +38,16 @@ let package = Package(
         .target(name: "LlamaEngine", dependencies: ["llama"]),
 
         // Pipeline logic: audio capture, speech gate, model store, orchestration.
-        .target(name: "SaalCore", dependencies: ["WhisperEngine", "LlamaEngine"]),
+        // Resources/models.json is the single model manifest (also read by
+        // scripts/fetch-models.sh).
+        .target(
+            name: "SaalCore",
+            dependencies: ["WhisperEngine", "LlamaEngine"],
+            resources: [.copy("Resources/models.json")]
+        ),
+
+        // macOS integration: push-to-talk hotkey, paste insertion, permissions.
+        .target(name: "SaalMac", dependencies: ["SaalCore"]),
 
         .testTarget(name: "SaalCoreTests", dependencies: ["SaalCore"]),
     ],

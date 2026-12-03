@@ -1,5 +1,5 @@
 #!/bin/bash
-# Download the models listed in models.json and verify their SHA-256.
+# Download the models listed in the model manifest and verify their SHA-256.
 #
 #   ./scripts/fetch-models.sh              default models (whisper base.en + Qwen2.5-1.5B cleanup)
 #   ./scripts/fetch-models.sh --all        every model in the manifest
@@ -12,7 +12,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-MANIFEST="$REPO_ROOT/models.json"
+MANIFEST="$REPO_ROOT/Packages/SaalCore/Sources/SaalCore/Resources/models.json"
 DEST="${SAAL_MODELS_DIR:-$HOME/Library/Application Support/Saal/Models}"
 
 mode="default"

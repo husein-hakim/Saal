@@ -23,6 +23,13 @@ struct SettingsView: View {
                 }
             }
 
+            Section("Cleanup") {
+                Toggle("Clean up text with the on-device language model", isOn: $appState.cleanupEnabled)
+                Text("Fixes punctuation, filler words and misheard words. If an edit changes your words too much, Saal pastes exactly what Whisper heard instead.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+
             Section("Permissions") {
                 PermissionRow(
                     title: "Microphone",

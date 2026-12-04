@@ -23,7 +23,7 @@ struct ModelStoreTests {
     @Test func repoManifestDecodes() throws {
         let manifest = try ModelManifest(data: Data(contentsOf: Self.manifestURL))
         #expect(manifest.schema == 1)
-        #expect(manifest.defaultModel(for: .stt)?.id == "whisper-base.en")
+        #expect(manifest.defaultModel(for: .stt)?.id == "whisper-large-v3-turbo-q5_0")
         #expect(manifest.defaultModel(for: .cleanup)?.id == "qwen2.5-1.5b-instruct-q4_k_m")
         for model in manifest.models {
             #expect(model.sha256.count == 64)

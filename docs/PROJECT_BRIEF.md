@@ -136,7 +136,14 @@ any stage ──error──▶ error (message in pill/menu, auto-clears) ──�
   it, the decoder autoregressively emits text tokens.
 - **What whisper.cpp is:** a C/C++ reimplementation on the `ggml` tensor library with a Metal backend for
   Apple GPUs. We link Apple's xcframework build of it directly into the app — no subprocess.
-- **Model choice:** `base.en` (74 M params, 148 MB) as default — measured 0.11–0.32 s compute on 5–35 s clips.
+- **Model choice (changed Dec 4):** `large-v3-turbo` q5_0 (809 M params, 574 MB) is the default, decoded with
+  beam 5 and a style prompt. The first real-world test with `base.en` was too inaccurate. `saal-bench` on the
+  ten benchmark clips (192 s of audio, M5 Pro, warm) gave these totals: base.en greedy 1.5 s, base.en beam 1.4 s,
+  small.en 3.0 s, medium.en q5_0 7.1 s, **turbo q5_0 4.5 s** (about 0.4 s per 20 s clip). Turbo was the only model to get
+  "written in SwiftUI", "PostgreSQL" and the noisy-street clip right. Turbo is large-v3 with the decoder cut
+  from 32 layers to 4: the encoder (which hears) stays big, and the decoder (which writes, token by token) is
+  what costs time, which is why it beats medium.en on both speed and accuracy.
+  WER on LibriSpeech and own dictations (week 2) will confirm this with numbers instead of eyeballing.
   `small.en` (244 M, 488 MB) as an "accuracy" option; `tiny.en` (39 M, 78 MB) for older Macs. `.en` models
   are English-only and more accurate in English than the multilingual model of the same size.
 - **Decoding settings:** greedy, `language=en`, no timestamps, `no_context=true` (each dictation is
@@ -210,7 +217,7 @@ func finalText(raw) -> String:
 |---|---|
 | key-up → audio finalised | ≤ 30 ms |
 | speech gate | ≤ 5 ms |
-| Whisper base.en (warm) | ≤ 250 ms |
+| Whisper large-v3-turbo q5_0, beam 5 (warm, 5 s clip) | ≤ 250 ms |
 | Cleanup (prefill ~350 tok + generate ~60 tok) | ≤ 700 ms |
 | guardrail + paste | ≤ 50 ms |
 | **key-up → text at cursor, p50** | **≤ 1.0 s with cleanup, ≤ 0.35 s without** |

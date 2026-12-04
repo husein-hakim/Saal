@@ -16,6 +16,7 @@ let package = Package(
     products: [
         .library(name: "SaalCore", targets: ["SaalCore"]),
         .library(name: "SaalMac", targets: ["SaalMac"]),
+        .executable(name: "saal-bench", targets: ["SaalBench"]),
     ],
     targets: [
         // whisper.cpp release b5907 (tagged v1.9.6)
@@ -48,6 +49,9 @@ let package = Package(
 
         // macOS integration: push-to-talk hotkey, paste insertion, permissions.
         .target(name: "SaalMac", dependencies: ["SaalCore"]),
+
+        // Command-line benchmark: runs the real pipeline over audio files.
+        .executableTarget(name: "SaalBench", dependencies: ["SaalCore"]),
 
         .testTarget(name: "SaalCoreTests", dependencies: ["SaalCore"]),
     ],

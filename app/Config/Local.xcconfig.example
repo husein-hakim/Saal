@@ -1,0 +1,7 @@
+// Copy to Local.xcconfig (gitignored) to sign local builds with your Apple
+// Development certificate. Find your team ID with:
+//   security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject
+// (the OU= value).
+
+CODE_SIGN_IDENTITY = Apple Development
+DEVELOPMENT_TEAM = YOUR_TEAM_ID

@@ -15,6 +15,7 @@
 		5A0000000000000000000201 /* Saal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Saal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5A0000000000000000000202 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		5A0000000000000000000203 /* Saal.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Saal.entitlements; sourceTree = "<group>"; };
+		5A0000000000000000000204 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -43,6 +44,7 @@
 			children = (
 				5A0000000000000000000401 /* Saal */,
 				5A0000000000000000000602 /* Support */,
+				5A0000000000000000000604 /* Config */,
 				5A0000000000000000000603 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -62,6 +64,14 @@
 				5A0000000000000000000201 /* Saal.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		5A0000000000000000000604 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				5A0000000000000000000204 /* Signing.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -190,13 +200,11 @@
 		};
 		5A0000000000000000000C03 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5A0000000000000000000204 /* Signing.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Support/Saal.entitlements;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Support/Info.plist;
@@ -214,13 +222,11 @@
 		};
 		5A0000000000000000000C04 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5A0000000000000000000204 /* Signing.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Support/Saal.entitlements;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Support/Info.plist;

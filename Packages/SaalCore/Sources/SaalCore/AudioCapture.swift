@@ -27,12 +27,17 @@ public final class AudioCapture: @unchecked Sendable {
 
     private let engine = AVAudioEngine()
     private let samples = OSAllocatedUnfairLock(initialState: [Float]())
+    private let latestLevel = OSAllocatedUnfairLock(initialState: Float(0))
     private let targetFormat = AVAudioFormat(
         commonFormat: .pcmFormatFloat32, sampleRate: 16_000, channels: 1, interleaved: false
     )!
     private var isRunning = false
 
     public init() {}
+
+    /// Loudness of the most recent audio chunk (about 0.25 s), mapped from
+    /// -60…0 dBFS to 0…1. For drawing a level meter; 0 when not recording.
+    public var level: Float { latestLevel.withLock { $0 } }
 
     public static var permission: AVAuthorizationStatus {
         AVCaptureDevice.authorizationStatus(for: .audio)
@@ -63,7 +68,7 @@ public final class AudioCapture: @unchecked Sendable {
 
         // The tap runs on an audio thread. It only converts and appends under a
         // short lock: no logging, no actor hops, no UI work.
-        input.installTap(onBus: 0, bufferSize: 4096, format: inputFormat) { [samples] buffer, _ in
+        input.installTap(onBus: 0, bufferSize: 4096, format: inputFormat) { [samples, latestLevel] buffer, _ in
             let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + 32
             guard let output = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: capacity) else { return }
 
@@ -81,6 +86,7 @@ public final class AudioCapture: @unchecked Sendable {
             guard error == nil, let channel = output.floatChannelData?[0] else { return }
 
             let chunk = Array(UnsafeBufferPointer(start: channel, count: Int(output.frameLength)))
+            latestLevel.withLock { $0 = Self.normalizedLevel(chunk) }
             samples.withLock { stored in
                 let room = maximumSamples - stored.count
                 if room > 0 { stored.append(contentsOf: chunk.prefix(room)) }
@@ -104,11 +110,21 @@ public final class AudioCapture: @unchecked Sendable {
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
         isRunning = false
+        latestLevel.withLock { $0 = 0 }
         return samples.withLock { stored in
             let captured = stored
             stored.removeAll(keepingCapacity: false)
             return captured
         }
+    }
+
+    static func normalizedLevel(_ chunk: [Float]) -> Float {
+        guard !chunk.isEmpty else { return 0 }
+        var sum: Float = 0
+        for sample in chunk { sum += sample * sample }
+        let rms = (sum / Float(chunk.count)).squareRoot()
+        let dbfs = 20 * log10(max(rms, 1e-6))
+        return min(1, max(0, (dbfs + 60) / 60))
     }
 
     /// Stops and throws the audio away (e.g. the user cancelled).

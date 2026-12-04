@@ -40,3 +40,6 @@ dist/
 
 # Local engine source checkouts (v0 CLI baseline only; the app uses pinned xcframeworks)
 /engine/
+
+# Per-developer signing (team ID)
+app/Config/Local.xcconfig

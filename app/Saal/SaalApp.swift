@@ -14,7 +14,11 @@ struct SaalApp: App {
 
             Text("Hold \(appState.hotkey.trigger.displayName) to dictate")
 
-            if let warning = appState.hotkeyWarning {
+            if !appState.accessibilityGranted {
+                Divider()
+                Text("Accessibility is off: text is copied, not pasted")
+                Button("Allow Accessibility…") { Permissions.openAccessibilitySettings() }
+            } else if let warning = appState.hotkeyWarning {
                 Divider()
                 Text(warning)
                 Button("Open Accessibility Settings…") { Permissions.openAccessibilitySettings() }

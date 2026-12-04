@@ -1,0 +1,15 @@
+// Code signing for local builds.
+//
+// By default the app is signed ad hoc ("-"), so a fresh clone builds with no
+// Apple account. The catch: macOS ties the Accessibility permission to the
+// signature, and an ad-hoc signature changes on every build, so the grant is
+// lost after each rebuild.
+//
+// To keep the grant, copy Local.xcconfig.example to Local.xcconfig (gitignored)
+// and put your team ID in it. Release builds are signed by scripts/release.sh.
+
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = -
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"

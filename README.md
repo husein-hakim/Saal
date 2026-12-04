@@ -1,6 +1,6 @@
 # Saal
 
-[![CI](https://github.com/husein-hakim/Saal-Open-Wispr-Flow/actions/workflows/ci.yml/badge.svg)](https://github.com/husein-hakim/Saal-Open-Wispr-Flow/actions/workflows/ci.yml)
+[![CI](https://github.com/husein-hakim/Saal/actions/workflows/ci.yml/badge.svg)](https://github.com/husein-hakim/Saal/actions/workflows/ci.yml)
 
 **Local dictation for macOS. Hold a key, speak, and the text appears where your cursor is.
 Nothing leaves your Mac and nothing is kept.**
@@ -43,11 +43,11 @@ Nothing leaves your Mac and nothing is kept.**
 Requirements: an Apple silicon Mac on macOS 14 or later, and Xcode 16 or later.
 
 ```bash
-git clone https://github.com/husein-hakim/Saal-Open-Wispr-Flow.git
+git clone https://github.com/husein-hakim/Saal.git
 ```
 
 ```bash
-cd Saal-Open-Wispr-Flow && ./scripts/fetch-models.sh
+cd Saal && ./scripts/fetch-models.sh
 ```
 
 ```bash

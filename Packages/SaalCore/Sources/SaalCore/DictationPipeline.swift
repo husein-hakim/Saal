@@ -48,7 +48,7 @@ public struct TranscriptionSettings: Sendable, Equatable {
 }
 
 /// Turns recorded samples into text: speech gate → Whisper → hallucination filter.
-/// (Week 2 adds the cleanup LLM and guardrail between the filter and the result.)
+/// (The cleanup LLM and guardrail will sit between the filter and the result.)
 ///
 /// The app and SaalBench both call `process(_:)`, so benchmarks measure exactly
 /// what users get.

@@ -28,7 +28,7 @@ public struct HotkeyConfiguration: Codable, Sendable, Equatable {
     /// Hold Right ⌥: a single key that is rarely bound to anything and easy to hold.
     public static let `default` = HotkeyConfiguration(trigger: .modifier(.rightOption), mode: .pushToTalk)
 
-    /// Choices offered in Settings until the shortcut recorder lands (week 3).
+    /// Choices offered in Settings until the shortcut recorder lands.
     public static let presetTriggers: [Trigger] = [
         .modifier(.rightOption),
         .modifier(.rightCommand),

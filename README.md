@@ -5,7 +5,7 @@
 **Local dictation for macOS. Hold a key, speak, and the text appears where your cursor is.
 Nothing leaves your Mac and nothing is kept.**
 
-<!-- Demo GIF goes here (week 3). -->
+<!-- Demo GIF goes here. -->
 
 - Speech recognition with [whisper.cpp](https://github.com/ggml-org/whisper.cpp) runs inside the app, on Metal.
 - Text cleanup with [llama.cpp](https://github.com/ggml-org/llama.cpp) and Qwen2.5-1.5B runs inside the app (cleanup arrives in v0.1).

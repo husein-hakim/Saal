@@ -89,7 +89,7 @@ Status legend used in the plan: `[ ]` not started · `[~]` in progress · `[x]` 
           verified by SHA-256 from models.json)
 ```
 
-### 2.2 Repo layout after week 1
+### 2.2 Repo layout
 
 ```
 app/                         Xcode project: menu bar, pill, settings, onboarding, hotkey, inserter
@@ -143,7 +143,7 @@ any stage ──error──▶ error (message in pill/menu, auto-clears) ──�
   "written in SwiftUI", "PostgreSQL" and the noisy-street clip right. Turbo is large-v3 with the decoder cut
   from 32 layers to 4: the encoder (which hears) stays big, and the decoder (which writes, token by token) is
   what costs time, which is why it beats medium.en on both speed and accuracy.
-  WER on LibriSpeech and own dictations (week 2) will confirm this with numbers instead of eyeballing.
+  WER on LibriSpeech and own dictations (next milestone) will confirm this with numbers instead of eyeballing.
   `small.en` (244 M, 488 MB) as an "accuracy" option; `tiny.en` (39 M, 78 MB) for older Macs. `.en` models
   are English-only and more accurate in English than the multilingual model of the same size.
 - **Decoding settings:** greedy, `language=en`, no timestamps, `no_context=true` (each dictation is
@@ -207,7 +207,7 @@ func finalText(raw) -> String:
   word should cost one unit regardless of its length.
 - **What it cannot catch:** a small edit that flips meaning without changing numbers or negations
   ("can" → "can't" is caught; "Monday" → "Sunday" is not). That residual risk is measured by the judge (§5.3).
-- **Thresholds are initial guesses.** In week 2 we plot `wed` and `ratio` for edits the judge/you labelled
+- **Thresholds are initial guesses.** Once the evals run, we plot `wed` and `ratio` for edits the judge/you labelled
   good vs bad and pick thresholds that keep false rejects low (a false reject just means raw text — safe).
   We report both the rejection rate and the "bad edit slipped through" rate.
 
@@ -234,7 +234,7 @@ Budgets are targets to be confirmed by `SaalBench`, not measurements.
 - Configurable in Settings: any modifier-only key (Right ⌥, Right ⌘, Fn) or a key combo, and a toggle mode.
 - Key combos use the `KeyboardShortcuts` package (Carbon hotkeys with key-down *and* key-up events + a
   recorder UI). Modifier-only keys need a global `flagsChanged` monitor, which relies on the Accessibility
-  permission we need anyway. *(Verify in week 1 that no separate Input Monitoring prompt is triggered.)*
+  permission we need anyway. *(To verify: no separate Input Monitoring prompt is triggered.)*
 - Registration failures (shortcut taken) are shown in Settings, never silent.
 
 ### 4.2 Inserting text into the active app
@@ -321,7 +321,7 @@ above…", numbers, negations, code terms) + 35 from set A ≈ 100 (raw, final) 
 3. Report judge–human agreement on test: accuracy and Cohen's κ per criterion (κ corrects for chance
    agreement). Target κ ≥ 0.7 on overall pass before trusting the judge on new runs.
 4. Use a judge model stronger than, and from a different family than, the cleaner (avoids a model grading
-   its own style). Decided in week 2 (see §9).
+   its own style). Decided with the evals (see §9).
 5. Once calibrated, the judge scores every new prompt/model/threshold change automatically.
 
 Metrics reported: pass rate, `no_reply` failure rate (before guardrail vs after guardrail), guardrail
@@ -362,7 +362,7 @@ open app/Saal.xcodeproj            # SwiftPM fetches the pinned whisper/llama xc
   first-run downloader both read it, so they can never disagree.
 - **CI:** GitHub Actions on a macOS runner builds the app and runs `SaalCore` unit tests on every push —
   proof on the README badge that a clean checkout builds.
-- **Acceptance test for week 1:** clone into a new folder on a second macOS user account, follow the README
+- **Clean-clone acceptance test:** clone into a new folder on a second macOS user account, follow the README
   verbatim, dictate into TextEdit.
 
 ### 7.2 Signed, notarised DMG
@@ -370,7 +370,7 @@ open app/Saal.xcodeproj            # SwiftPM fetches the pinned whisper/llama xc
 1. **Prerequisite (owner: you): a "Developer ID Application" certificate.** This Mac currently only has
    *Apple Development* certificates, which cannot sign apps for distribution outside the App Store.
    Only the team's Account Holder can create a Developer ID certificate (developer.apple.com →
-   Certificates). Do this in week 1; it can take a little time to sort out.
+   Certificates). Do this early; it can take a little time to sort out.
 2. Hardened Runtime on, entitlement `com.apple.security.device.audio-input`. Not sandboxed — posting
    keystrokes to other apps and Accessibility control are incompatible with the App Sandbox, which is also
    why this ships as a DMG and not via the Mac App Store.
@@ -398,21 +398,21 @@ every state path returns to idle). **From v0 (this repo)** — the pill and menu
 types, the cleanup prompt and output sanitiser, the 10 test clips and the Whisper model sweep.
 **Not reused:** Saal's Kokoro TTS and MLX LLM code (parked for the agent phase).
 
-### Week 1 (Dec 3–9) — clean clone, in-process engines, core UX
+### Milestone 1 — clean clone, in-process engines, core UX (done)
 
-- [ ] 1. Track `app/`, remove `.DS_Store`/`xcuserdata`, fix `.gitignore`; restructure to `app/` + `Packages/SaalCore`
-- [ ] 2. Remove the submodule gitlinks; add pinned `binaryTarget`s for whisper and llama xcframeworks
-- [ ] 3. `models.json` + `scripts/fetch-models.sh` (resume, checksum, idempotent); app reads models from Application Support only
-- [ ] 4. `Transcriber` actor (port from Saal), load + warm at launch
-- [ ] 5. `AudioCapture` with AVAudioEngine into memory; `SpeechGate`; hallucination filter
-- [ ] 6. Push-to-talk hotkey (default hold Right ⌥), configurable, toggle mode, conflict errors
-- [ ] 7. `Inserter` (clipboard snapshot → transient paste → restore), Accessibility + secure-input handling
-- [ ] 8. Privacy defaults: nothing on disk, debug history off, private logging; offer to delete old Runs
-- [ ] 9. CI workflow; README "build from source" section
+- [x] 1. Track `app/`, remove `.DS_Store`/`xcuserdata`, fix `.gitignore`; restructure to `app/` + `Packages/SaalCore`
+- [x] 2. Remove the submodule gitlinks; add pinned `binaryTarget`s for whisper and llama xcframeworks
+- [x] 3. `models.json` + `scripts/fetch-models.sh` (resume, checksum, idempotent); app reads models from Application Support only
+- [x] 4. `Transcriber` actor (port from Saal), load + warm at launch
+- [x] 5. `AudioCapture` with AVAudioEngine into memory; `SpeechGate`; hallucination filter
+- [x] 6. Push-to-talk hotkey (default hold Right ⌥), configurable, toggle mode, conflict errors
+- [x] 7. `Inserter` (clipboard snapshot → transient paste → restore), Accessibility + secure-input handling
+- [x] 8. Privacy defaults: nothing on disk, debug history off, private logging; offer to delete old Runs
+- [x] 9. CI workflow; README "build from source" section
 - [ ] 10. **You:** request the Developer ID Application certificate
 - **Done when:** fresh clone on a second user account builds and dictates (raw text, no cleanup yet) into TextEdit.
 
-### Week 2 (Dec 10–16) — safe cleanup and evals
+### Milestone 2 — safe cleanup and evals
 
 - [ ] 11. `Cleaner` actor on llama.cpp (chat template, greedy, token budget, timeout, cancellation)
 - [ ] 12. `Guardrail` + unit tests (answering, summarising, numbers, negations, short inputs, timeout)
@@ -423,7 +423,7 @@ types, the cleanup prompt and output sanitiser, the 10 test clips and the Whispe
 - [ ] 17. Tune guardrail thresholds from the labelled data; freeze prompt + thresholds for v0.1
 - **Done when:** README table has real numbers for v0 vs v0.1 and judge κ is reported.
 
-### Week 3 (Dec 17–23) — ship
+### Milestone 3 — signed release
 
 - [ ] 18. Onboarding window (mic, Accessibility, model download with progress)
 - [ ] 19. Settings polish (hotkey recorder, model choice, cleanup on/off, debug history)
@@ -443,7 +443,7 @@ types, the cleanup prompt and output sanitiser, the 10 test clips and the Whispe
 | D2 | llama.cpp in-process for cleanup (not MLX) | **Proposed** | No Metal Toolchain for reviewers; GGUF already used; one engine family |
 | D3 | Default STT `base.en`, cleanup Qwen2.5-1.5B Q4_K_M | **Proposed** | Best measured speed/size; revisit with WER/judge data |
 | D4 | Push-to-talk default on Right ⌥ | **Proposed** | One key, rarely bound, easy to hold; Fn is often bound to the emoji picker |
-| D5 | Judge model | **Open (week 2)** | Must be stronger than, and different from, the cleaner |
+| D5 | Judge model | **Open (milestone 2)** | Must be stronger than, and different from, the cleaner |
 | D6 | Rename away from "Wispr Flow" in the repo name | **Open** | Avoid using another product's trademark in a public project |
 | D7 | Publish own-dictation audio (set B)? | **Open** | Default no; publish scores and scripts only |
 
@@ -453,12 +453,12 @@ types, the cleanup prompt and output sanitiser, the 10 test clips and the Whispe
 
 | Risk | Mitigation |
 |---|---|
-| Developer ID certificate not available in time | Start week 1; fallback is an unsigned DMG with right-click-Open instructions (clearly worse) |
+| Developer ID certificate not available in time | Request it early; fallback is an unsigned DMG with right-click-Open instructions (clearly worse) |
 | Paste fails in some apps (secure fields, a few terminals, remote desktops) | Copy-only fallback with notice; document known apps |
 | Guardrail rejects too many good edits | Thresholds tuned on labelled data; rejection rate reported; worst case is raw text |
 | 1.5B model quality too low on real dictation | Swap model via `models.json` (e.g. a 3B) and compare in the same table |
 | Prebuilt xcframework API changes between releases | Versions pinned; upgrade deliberately with the bench as a regression check |
-| Holiday-season slippage | Week 3 has two buffer days; the GIF and README can ship before signing if needed |
+| Holiday-season slippage | Milestone 3 has buffer days; the GIF and README can ship before signing if needed |
 
 ---
 

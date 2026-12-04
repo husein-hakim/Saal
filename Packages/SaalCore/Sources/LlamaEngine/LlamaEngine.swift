@@ -20,8 +20,8 @@ public enum LlamaEngineError: Error, LocalizedError {
 /// Owns one llama.cpp model + context. Like whisper, a llama context must only be
 /// used by one caller at a time, hence an actor.
 ///
-/// Week 1 scope: load the model and tokenize, which proves llama.cpp and whisper.cpp
-/// (each with its own ggml) coexist in one process. Generation lands in week 2.
+/// Current scope: load the model and tokenize, which proves llama.cpp and whisper.cpp
+/// (each with its own ggml) coexist in one process. Generation lands with the cleanup step.
 public actor LlamaEngine {
     private let handles: LlamaHandles
     public let contextLength: Int

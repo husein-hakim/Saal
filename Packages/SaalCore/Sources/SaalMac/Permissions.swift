@@ -38,16 +38,20 @@ public enum Permissions {
 
     @MainActor
     public static func openAccessibilitySettings() {
-        open("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
+        openPrivacyPane("Privacy_Accessibility")
     }
 
     @MainActor
     public static func openMicrophoneSettings() {
-        open("x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")
+        openPrivacyPane("Privacy_Microphone")
     }
 
+    /// System Settings (macOS 13+) only deep-links to a privacy list through the
+    /// Privacy & Security extension ID; the older `com.apple.preference.security`
+    /// form now stops at the top of Privacy & Security.
     @MainActor
-    private static func open(_ string: String) {
-        if let url = URL(string: string) { NSWorkspace.shared.open(url) }
+    private static func openPrivacyPane(_ anchor: String) {
+        let url = URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?\(anchor)")!
+        NSWorkspace.shared.open(url)
     }
 }

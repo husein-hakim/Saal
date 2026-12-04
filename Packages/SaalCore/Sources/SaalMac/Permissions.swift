@@ -23,6 +23,13 @@ public enum Permissions {
         AXIsProcessTrusted() ? .granted : .denied
     }
 
+    /// What System Settings calls the Accessibility list. macOS 27 renamed it
+    /// "Device Control and Data Access"; the permission itself is the same.
+    public static var accessibilityName: String {
+        ProcessInfo.processInfo.isOperatingSystemAtLeast(OperatingSystemVersion(majorVersion: 27, minorVersion: 0, patchVersion: 0))
+            ? "Device Control" : "Accessibility"
+    }
+
     public static func requestMicrophone() async -> Bool {
         await AudioCapture.requestPermission()
     }

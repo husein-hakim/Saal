@@ -31,7 +31,7 @@ struct SettingsView: View {
                     fix: Permissions.openMicrophoneSettings
                 )
                 PermissionRow(
-                    title: "Accessibility",
+                    title: Permissions.accessibilityName,
                     detail: "To see the dictation key in other apps and paste the text where your cursor is.",
                     status: Permissions.accessibility,
                     fix: Permissions.openAccessibilitySettings

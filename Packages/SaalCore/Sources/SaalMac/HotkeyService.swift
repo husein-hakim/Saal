@@ -24,7 +24,7 @@ public final class HotkeyService {
         public var errorDescription: String? {
             switch self {
             case .shortcutUnavailable(let name): "\(name) is already used by another app. Pick a different shortcut in Settings."
-            case .needsAccessibility: "Turn on Accessibility for Saal so it can see the push-to-talk key in other apps."
+            case .needsAccessibility: "Turn on \(Permissions.accessibilityName) for Saal so it can see the push-to-talk key in other apps."
             }
         }
     }

@@ -161,9 +161,9 @@ private struct ExpandedBody: View {
             switch appState.state {
             case .inserted(.copiedOnly(.noAccessibility)):
                 Title("Copied. Press ⌘V to paste.")
-                Detail("Allow Accessibility so Saal can paste for you.")
+                Detail("Allow \(Permissions.accessibilityName) so Saal can paste for you.")
                 Spacer(minLength: 0)
-                ActionButton("Open Accessibility Settings", action: Permissions.openAccessibilitySettings)
+                ActionButton("Open \(Permissions.accessibilityName) Settings", action: Permissions.openAccessibilitySettings)
             case .inserted(.copiedOnly(.secureInputActive)):
                 Title("Copied. Press ⌘V to paste.")
                 Detail("This field blocks typed input, so Saal didn't paste into it.")
@@ -181,9 +181,9 @@ private struct ExpandedBody: View {
             default:
                 if !appState.accessibilityGranted {
                     Title("Saal can't paste yet")
-                    Detail("Allow Accessibility so Saal can see the dictation key and paste where your cursor is.")
+                    Detail("Allow \(Permissions.accessibilityName) so Saal can see the dictation key and paste where your cursor is.")
                     Spacer(minLength: 0)
-                    ActionButton("Open Accessibility Settings", action: Permissions.openAccessibilitySettings)
+                    ActionButton("Open \(Permissions.accessibilityName) Settings", action: Permissions.openAccessibilitySettings)
                 } else {
                     Title("Hold \(appState.hotkey.trigger.displayName) and speak")
                     if appState.lastTranscript.isEmpty {

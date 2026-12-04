@@ -16,12 +16,12 @@ struct SaalApp: App {
 
             if !appState.accessibilityGranted {
                 Divider()
-                Text("Accessibility is off: text is copied, not pasted")
-                Button("Allow Accessibility…") { Permissions.openAccessibilitySettings() }
+                Text("\(Permissions.accessibilityName) is off: text is copied, not pasted")
+                Button("Allow \(Permissions.accessibilityName)…") { Permissions.openAccessibilitySettings() }
             } else if let warning = appState.hotkeyWarning {
                 Divider()
                 Text(warning)
-                Button("Open Accessibility Settings…") { Permissions.openAccessibilitySettings() }
+                Button("Open \(Permissions.accessibilityName) Settings…") { Permissions.openAccessibilitySettings() }
             }
 
             if appState.state == .needsModels {

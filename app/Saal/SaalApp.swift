@@ -70,6 +70,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var debugWindow: DebugWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // A second copy (say, one from Xcode and one from another build folder) would
+        // draw a second island and fight over the hotkey. Keep the first one.
+        let me = NSRunningApplication.current
+        let others = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
+            .filter { $0 != me }
+        if !others.isEmpty {
+            NSApplication.shared.terminate(nil)
+            return
+        }
         NSApplication.shared.setActivationPolicy(.accessory)
         let overlay = NotchOverlayWindowController(appState: .shared)
         overlay.show()

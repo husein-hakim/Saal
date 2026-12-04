@@ -409,7 +409,7 @@ types, the cleanup prompt and output sanitiser, the 10 test clips and the Whispe
 - [x] 7. `Inserter` (clipboard snapshot → transient paste → restore), Accessibility + secure-input handling
 - [x] 8. Privacy defaults: nothing on disk, debug history off, private logging; offer to delete old Runs
 - [x] 9. CI workflow; README "build from source" section
-- [ ] 10. **You:** request the Developer ID Application certificate
+- [x] 10. **You:** request the Developer ID Application certificate
 - **Done when:** fresh clone on a second user account builds and dictates (raw text, no cleanup yet) into TextEdit.
 
 ### Milestone 2 — safe cleanup and evals

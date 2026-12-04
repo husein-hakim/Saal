@@ -27,6 +27,26 @@ public struct DictationResult: Sendable, Equatable {
     public var timings: StageTimings
 }
 
+/// How Whisper decodes. `default` favours accuracy; dictations are short, so beam
+/// search costs tens of milliseconds, not seconds.
+public struct TranscriptionSettings: Sendable, Equatable {
+    /// 1 = greedy. 5 is whisper.cpp's and OpenAI's usual beam width.
+    public var beamSize: Int
+    /// Text Whisper treats as what came just before the audio. Written in the style
+    /// we want back (full sentences, punctuation, capitals), it steers the output
+    /// toward that style. Later: the user's own vocabulary goes here too.
+    public var prompt: String?
+
+    public init(beamSize: Int = 5, prompt: String? = TranscriptionSettings.stylePrompt) {
+        self.beamSize = beamSize
+        self.prompt = prompt
+    }
+
+    public static let stylePrompt = "Okay, here's what I want to write. It's a normal sentence, with punctuation."
+    public static let `default` = TranscriptionSettings()
+    public static let greedy = TranscriptionSettings(beamSize: 1, prompt: nil)
+}
+
 /// Turns recorded samples into text: speech gate → Whisper → hallucination filter.
 /// (Week 2 adds the cleanup LLM and guardrail between the filter and the result.)
 ///
@@ -36,23 +56,32 @@ public actor DictationPipeline {
     private let whisper: WhisperEngine
     private let gate: SpeechGate
     private let filter: TranscriptFilter
+    private let settings: TranscriptionSettings
 
     static let signposter = OSSignposter(subsystem: "com.saal.dictation", category: "pipeline")
 
-    public init(whisper: WhisperEngine, gate: SpeechGate = SpeechGate(), filter: TranscriptFilter = TranscriptFilter()) {
+    public init(
+        whisper: WhisperEngine,
+        settings: TranscriptionSettings = .default,
+        gate: SpeechGate = SpeechGate(),
+        filter: TranscriptFilter = TranscriptFilter()
+    ) {
         self.whisper = whisper
+        self.settings = settings
         self.gate = gate
         self.filter = filter
     }
 
     /// Loads the speech model from the store and warms it up.
-    public static func load(store: ModelStore, sttModelID: String? = nil) async throws -> DictationPipeline {
+    public static func load(
+        store: ModelStore, sttModelID: String? = nil, settings: TranscriptionSettings = .default
+    ) async throws -> DictationPipeline {
         guard let spec = sttModelID.flatMap(store.manifest.model(id:)) ?? store.manifest.defaultModel(for: .stt) else {
             throw WhisperEngineError.modelNotFound(store.directory)
         }
         let engine = try WhisperEngine(modelURL: store.url(for: spec))
         try await engine.warmUp()
-        return DictationPipeline(whisper: engine)
+        return DictationPipeline(whisper: engine, settings: settings)
     }
 
     public func process(_ samples: [Float]) async throws -> DictationResult {
@@ -77,7 +106,9 @@ public actor DictationPipeline {
         let sttSignpost = Self.signposter.beginInterval("transcribe")
         let segments: [WhisperSegment]
         do {
-            segments = try await whisper.transcribe(samples: samples)
+            segments = try await whisper.transcribe(
+                samples: samples, initialPrompt: settings.prompt, beamSize: settings.beamSize
+            )
             Self.signposter.endInterval("transcribe", sttSignpost)
         } catch {
             Self.signposter.endInterval("transcribe", sttSignpost)

@@ -26,7 +26,7 @@ Nothing leaves your Mac and nothing is kept.**
                               silent? ─▶ stop, paste nothing
                                           │
                                           ▼
-                              whisper.cpp  base.en (in-process, Metal)
+                              whisper.cpp  large-v3-turbo q5_0 (in-process, Metal, beam 5)
                                           │
                                           ▼
                               hallucination filter
@@ -56,7 +56,7 @@ open app/Saal.xcodeproj
 
 Then press ⌘R in Xcode.
 
-- `fetch-models.sh` downloads about 1.3 GB to `~/Library/Application Support/Saal/Models` and checks each
+- `fetch-models.sh` downloads about 1.7 GB to `~/Library/Application Support/Saal/Models` and checks each
   file's SHA-256 against [`models.json`](Packages/SaalCore/Sources/SaalCore/Resources/models.json).
   It resumes interrupted downloads and is safe to re-run. Pass `--all` for the optional tiny/small
   Whisper models, or set `SAAL_MODELS_DIR` to use another folder.
@@ -94,6 +94,12 @@ cd Packages/SaalCore && swift test
 ```
 
 The engine integration tests run only when the default models are installed.
+
+To compare speech models on your own recordings, using the same pipeline the app runs:
+
+```bash
+cd Packages/SaalCore && swift run -c release saal-bench --model whisper-base.en --model whisper-large-v3-turbo-q5_0 ~/path/to/clip.wav
+```
 
 ## License
 

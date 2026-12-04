@@ -66,10 +66,16 @@ public actor WhisperEngine {
 
     /// Transcribes 16 kHz mono Float32 samples in [-1, 1].
     /// - Parameter initialPrompt: optional text that biases vocabulary (names, jargon).
-    public func transcribe(samples: [Float], language: String = "en", initialPrompt: String? = nil) throws -> [WhisperSegment] {
+    /// - Parameter beamSize: 1 decodes greedily (fastest). Larger values keep that
+    ///   many candidate transcripts and pick the most likely, which fixes many
+    ///   near-miss words at the cost of extra decoder passes.
+    public func transcribe(
+        samples: [Float], language: String = "en", initialPrompt: String? = nil, beamSize: Int = 1
+    ) throws -> [WhisperSegment] {
         try Task.checkCancellation()
 
-        var params = whisper_full_default_params(WHISPER_SAMPLING_GREEDY)
+        var params = whisper_full_default_params(beamSize > 1 ? WHISPER_SAMPLING_BEAM_SEARCH : WHISPER_SAMPLING_GREEDY)
+        if beamSize > 1 { params.beam_search.beam_size = Int32(beamSize) }
         params.n_threads = threadCount
         params.translate = false
         params.no_context = true          // each dictation is independent

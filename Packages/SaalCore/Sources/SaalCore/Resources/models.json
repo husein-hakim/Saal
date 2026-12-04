@@ -3,24 +3,24 @@
   "comment": "Pinned model files. scripts/fetch-models.sh and the app's first-run downloader both read this file. URLs point at an exact Hugging Face commit; sha256 and bytes are checked after download.",
   "models": [
     {
-      "id": "whisper-base.en",
+      "id": "whisper-large-v3-turbo-q5_0",
       "role": "stt",
       "default": true,
+      "file": "ggml-large-v3-turbo-q5_0.bin",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo-q5_0.bin",
+      "sha256": "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2",
+      "bytes": 574041195,
+      "license": "MIT"
+    },
+    {
+      "id": "whisper-base.en",
+      "role": "stt",
+      "default": false,
       "file": "ggml-base.en.bin",
       "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.en.bin",
       "sha256": "a03779c86df3323075f5e796cb2ce5029f00ec8869eee3fdfb897afe36c6d002",
       "bytes": 147964211,
       "license": "MIT"
-    },
-    {
-      "id": "qwen2.5-1.5b-instruct-q4_k_m",
-      "role": "cleanup",
-      "default": true,
-      "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
-      "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf",
-      "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
-      "bytes": 1117320736,
-      "license": "Apache-2.0"
     },
     {
       "id": "whisper-tiny.en",
@@ -41,6 +41,26 @@
       "sha256": "c6138d6d58ecc8322097e0f987c32f1be8bb0a18532a3f88f734d1bbf9c41e5d",
       "bytes": 487614201,
       "license": "MIT"
+    },
+    {
+      "id": "whisper-medium.en-q5_0",
+      "role": "stt",
+      "default": false,
+      "file": "ggml-medium.en-q5_0.bin",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-medium.en-q5_0.bin",
+      "sha256": "76733e26ad8fe1c7a5bf7531a9d41917b2adc0f20f2e4f5531688a8c6cd88eb0",
+      "bytes": 539225533,
+      "license": "MIT"
+    },
+    {
+      "id": "qwen2.5-1.5b-instruct-q4_k_m",
+      "role": "cleanup",
+      "default": true,
+      "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+      "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+      "bytes": 1117320736,
+      "license": "Apache-2.0"
     }
   ]
 }

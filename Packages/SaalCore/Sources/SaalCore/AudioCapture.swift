@@ -25,7 +25,11 @@ public final class AudioCapture: @unchecked Sendable {
     /// Hard cap so a stuck key can't record forever (and grow memory without bound).
     public var maximumSeconds: Double = 300
 
-    private let engine = AVAudioEngine()
+    /// Created on `start()` and dropped on `stop()`. A long-lived engine keeps the
+    /// input device open after `stop()`, which keeps the mic indicator on and holds
+    /// Bluetooth headsets in call mode (music turns quiet and mono). A fresh engine
+    /// per dictation means the mic is open only while you hold the key.
+    private var engine: AVAudioEngine?
     private let samples = OSAllocatedUnfairLock(initialState: [Float]())
     private let latestLevel = OSAllocatedUnfairLock(initialState: Float(0))
     private let targetFormat = AVAudioFormat(
@@ -52,6 +56,7 @@ public final class AudioCapture: @unchecked Sendable {
         guard !isRunning else { return }
         guard Self.permission == .authorized else { throw AudioCaptureError.microphonePermissionDenied }
 
+        let engine = AVAudioEngine()
         let input = engine.inputNode
         let inputFormat = input.outputFormat(forBus: 0)
         guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0 else {
@@ -98,8 +103,10 @@ public final class AudioCapture: @unchecked Sendable {
             try engine.start()
         } catch {
             input.removeTap(onBus: 0)
+            engine.reset()
             throw AudioCaptureError.engineFailedToStart(error.localizedDescription)
         }
+        self.engine = engine
         isRunning = true
     }
 
@@ -107,8 +114,12 @@ public final class AudioCapture: @unchecked Sendable {
     /// cleared, so the audio exists only in the returned array.
     public func stop() -> [Float] {
         guard isRunning else { return [] }
-        engine.inputNode.removeTap(onBus: 0)
-        engine.stop()
+        if let engine {
+            engine.inputNode.removeTap(onBus: 0)
+            engine.stop()
+            engine.reset()
+        }
+        engine = nil
         isRunning = false
         latestLevel.withLock { $0 = 0 }
         return samples.withLock { stored in

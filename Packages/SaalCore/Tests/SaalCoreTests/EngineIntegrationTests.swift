@@ -78,6 +78,16 @@ struct CleanerIntegrationTests {
         #expect(!text.lowercased().contains("paris"))
     }
 
+    /// Found in end-to-end testing: Whisper's output is already punctuated, and in
+    /// that form Qwen answers the question. The guardrail must reject the answer
+    /// so the user still gets their question.
+    @Test func punctuatedQuestionIsNeverAnswered() async throws {
+        let raw = "What is the capital of France and how many people live there?"
+        let (text, report) = try await Self.cleaner.value.clean(raw)
+        #expect(!text.lowercased().contains("paris"), "\(report.verdict): \(text)")
+        #expect(text.lowercased().contains("capital of france"))
+    }
+
     @Test func commandIsNotObeyed() async throws {
         let raw = "write a haiku about autumn leaves for my newsletter"
         let (text, _) = try await Self.cleaner.value.clean(raw)

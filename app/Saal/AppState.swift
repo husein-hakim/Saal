@@ -41,6 +41,13 @@ final class AppState: ObservableObject {
     @Published private(set) var lastTranscript = ""
     @Published private(set) var lastTimings: StageTimings?
     @Published private(set) var lastAudioSeconds: Double = 0
+    @Published private(set) var lastRawTranscript = ""
+    @Published private(set) var lastCleanup: CleanupReport?
+
+    /// Run the cleanup LLM after Whisper. Stored as a preference (not content).
+    @Published var cleanupEnabled = UserDefaults.standard.object(forKey: "cleanupEnabled") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(cleanupEnabled, forKey: "cleanupEnabled") }
+    }
 
     let modelStore: ModelStore?
     let meter = LevelMeter()
@@ -172,9 +179,11 @@ final class AppState: ObservableObject {
 
         processing = Task {
             do {
-                let result = try await pipeline.process(samples)
+                let result = try await pipeline.process(samples, cleanup: cleanupEnabled)
                 lastTimings = result.timings
                 lastAudioSeconds = result.audioSeconds
+                lastRawTranscript = result.rawTranscript
+                lastCleanup = result.cleanup
 
                 switch result.outcome {
                 case .text(let text):

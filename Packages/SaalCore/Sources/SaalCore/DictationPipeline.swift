@@ -7,6 +7,7 @@ public struct StageTimings: Sendable, Equatable {
     public var speechGateMs: Double = 0
     public var transcriptionMs: Double = 0
     public var filterMs: Double = 0
+    public var cleanupMs: Double = 0
     public var totalMs: Double = 0
 }
 
@@ -21,7 +22,10 @@ public struct DictationResult: Sendable, Equatable {
     }
 
     public var outcome: Outcome
+    /// Whisper's text after the hallucination filter, before cleanup.
     public var rawTranscript: String
+    /// `nil` when cleanup is off or there was nothing to clean.
+    public var cleanup: CleanupReport?
     public var audioSeconds: Double
     public var speechSeconds: Double
     public var timings: StageTimings
@@ -47,8 +51,8 @@ public struct TranscriptionSettings: Sendable, Equatable {
     public static let greedy = TranscriptionSettings(beamSize: 1, prompt: nil)
 }
 
-/// Turns recorded samples into text: speech gate → Whisper → hallucination filter.
-/// (Week 2 adds the cleanup LLM and guardrail between the filter and the result.)
+/// Turns recorded samples into text:
+/// speech gate → Whisper → hallucination filter → cleanup LLM + guardrail.
 ///
 /// The app and SaalBench both call `process(_:)`, so benchmarks measure exactly
 /// what users get.
@@ -57,34 +61,45 @@ public actor DictationPipeline {
     private let gate: SpeechGate
     private let filter: TranscriptFilter
     private let settings: TranscriptionSettings
+    private let cleaner: Cleaner?
 
     static let signposter = OSSignposter(subsystem: "com.saal.dictation", category: "pipeline")
 
     public init(
         whisper: WhisperEngine,
         settings: TranscriptionSettings = .default,
+        cleaner: Cleaner? = nil,
         gate: SpeechGate = SpeechGate(),
         filter: TranscriptFilter = TranscriptFilter()
     ) {
         self.whisper = whisper
         self.settings = settings
+        self.cleaner = cleaner
         self.gate = gate
         self.filter = filter
     }
 
-    /// Loads the speech model from the store and warms it up.
+    /// Loads the speech model (and, if `withCleanup`, the cleanup model) and warms them up.
     public static func load(
-        store: ModelStore, sttModelID: String? = nil, settings: TranscriptionSettings = .default
+        store: ModelStore,
+        sttModelID: String? = nil,
+        settings: TranscriptionSettings = .default,
+        withCleanup: Bool = true,
+        cleanupModelID: String? = nil
     ) async throws -> DictationPipeline {
         guard let spec = sttModelID.flatMap(store.manifest.model(id:)) ?? store.manifest.defaultModel(for: .stt) else {
             throw WhisperEngineError.modelNotFound(store.directory)
         }
         let engine = try WhisperEngine(modelURL: store.url(for: spec))
         try await engine.warmUp()
-        return DictationPipeline(whisper: engine, settings: settings)
+        let cleaner = withCleanup ? try await Cleaner.load(store: store, modelID: cleanupModelID) : nil
+        return DictationPipeline(whisper: engine, settings: settings, cleaner: cleaner)
     }
 
-    public func process(_ samples: [Float]) async throws -> DictationResult {
+    public var hasCleaner: Bool { cleaner != nil }
+
+    /// - Parameter cleanup: run the cleanup step if a cleaner is loaded.
+    public func process(_ samples: [Float], cleanup: Bool = true) async throws -> DictationResult {
         let clock = ContinuousClock()
         let start = clock.now
         var timings = StageTimings()
@@ -117,13 +132,24 @@ public actor DictationPipeline {
         timings.transcriptionMs = sttStart.duration(to: clock.now).milliseconds
 
         let filterStart = clock.now
-        let text = filter.clean(segments, speechSeconds: analysis.speechSeconds)
+        let raw = filter.clean(segments, speechSeconds: analysis.speechSeconds)
         timings.filterMs = filterStart.duration(to: clock.now).milliseconds
+
+        var text = raw
+        var report: CleanupReport?
+        if cleanup, let cleaner, !raw.isEmpty {
+            let cleanupStart = clock.now
+            let cleanupSignpost = Self.signposter.beginInterval("cleanup")
+            (text, report) = await cleaner.clean(raw)
+            Self.signposter.endInterval("cleanup", cleanupSignpost)
+            timings.cleanupMs = cleanupStart.duration(to: clock.now).milliseconds
+        }
         timings.totalMs = start.duration(to: clock.now).milliseconds
 
         return DictationResult(
             outcome: text.isEmpty ? .emptyTranscript : .text(text),
-            rawTranscript: text,
+            rawTranscript: raw,
+            cleanup: report,
             audioSeconds: audioSeconds,
             speechSeconds: analysis.speechSeconds,
             timings: timings

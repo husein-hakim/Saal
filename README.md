@@ -5,16 +5,16 @@
 **Local dictation for macOS. Hold a key, speak, and the text appears where your cursor is.
 Nothing leaves your Mac and nothing is kept.**
 
-<!-- Demo GIF goes here (week 3). -->
+<!-- Demo GIF goes here. -->
 
 - Speech recognition with [whisper.cpp](https://github.com/ggml-org/whisper.cpp) runs inside the app, on Metal.
-- Text cleanup with [llama.cpp](https://github.com/ggml-org/llama.cpp) and Qwen2.5-1.5B runs inside the app (cleanup arrives in v0.1).
+- Text cleanup with [llama.cpp](https://github.com/ggml-org/llama.cpp) and Qwen2.5-1.5B runs inside the app. It edits the transcript (punctuation, filler, false starts) and never answers it; a guardrail falls back to the raw transcript if an edit changes too much.
 - No network calls after the models are downloaded. No cloud APIs. No accounts.
 - Audio is held in memory only for the length of one dictation. It is never written to disk.
 - Silent recordings are dropped before they reach the model, so you never get "Thank you." pasted from silence.
 
-> **Status: v0.1 in progress.** Dictation (record → transcribe → paste) works. The LLM cleanup step,
-> benchmarks and the signed DMG are next. See [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md).
+> **Status: v0.1 in progress.** Dictation with on-device cleanup works. Benchmarks, accuracy evaluation
+> and the signed DMG are next. See [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md).
 
 ## How it works
 
@@ -32,7 +32,7 @@ Nothing leaves your Mac and nothing is kept.**
                               hallucination filter
                                           │
                                           ▼
-                     [v0.1] Qwen2.5-1.5B cleanup + guardrail ─▶ fall back to raw text
+                     Qwen2.5-1.5B cleanup + guardrail ─▶ fall back to raw text
                                           │
                                           ▼
                  paste at cursor (⌘V), then restore your clipboard
